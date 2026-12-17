@@ -21,17 +21,17 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
     ignore:
-      # zod 4 breaks every generateObject schema; migrate on purpose, not by bump
-      - dependency-name: zod
-        update-types: ["version-update:semver-major"]
       # @ai-sdk/* 4.x needs ai 7; bump them together by hand
       - dependency-name: "@ai-sdk/*"
         update-types: ["version-update:semver-major"]
       # typescript-eslint caps TypeScript below 6.1
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
-      # mcp-handler 1.x pins the SDK to 1.26.0 exactly
-      - dependency-name: "@modelcontextprotocol/sdk"
+      # mcp-handler and @modelcontextprotocol/server move together; bump both by hand
+      - dependency-name: mcp-handler
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@modelcontextprotocol/server"
+        update-types: ["version-update:semver-major"]
       # Sentry 11 drops the named withSentryConfig export; migrate next.config by hand
       - dependency-name: "@sentry/nextjs"
         update-types: ["version-update:semver-major"]

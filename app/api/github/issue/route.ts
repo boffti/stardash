@@ -2,6 +2,7 @@ import { getUser } from "@/lib/auth"
 import { getValidGitHubToken } from "@/lib/tokens"
 import { NextRequest, NextResponse } from "next/server"
 import { checkRateLimit, getRateLimitHeaders } from "@/lib/rate-limit"
+import { isRepoName, repoPath } from "@/lib/github-names"
 
 // 60 issue fetches per user per minute — generous for normal use but blocks
 // automated scraping that would exhaust the GitHub API quota.
@@ -20,6 +21,9 @@ export async function GET(request: NextRequest) {
         { error: "Missing owner, repo, or number parameter" },
         { status: 400 },
       )
+    }
+    if (!isRepoName(owner, repo) || !/^\d{1,10}$/.test(number)) {
+      return NextResponse.json({ error: "Invalid owner, repo, or number" }, { status: 400 })
     }
 
     const user = await getUser()
@@ -46,13 +50,16 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "GitHub token not available" }, { status: 401 })
     }
 
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/issues/${number}`, {
-      headers: {
-        Authorization: `Bearer ${tokenResult.token}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
+    const res = await fetch(
+      `https://api.github.com/repos/${repoPath(owner, repo)}/issues/${number}`,
+      {
+        headers: {
+          Authorization: `Bearer ${tokenResult.token}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
       },
-    })
+    )
 
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) {

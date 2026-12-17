@@ -1,4 +1,5 @@
 import { StarredRepo, LANGUAGE_COLORS } from "./types"
+import { repoPath } from "@/lib/github-names"
 
 interface GitHubRepo {
   id: number
@@ -181,7 +182,7 @@ export interface ReadmeResult {
 }
 
 export async function unstarRepo(accessToken: string, owner: string, repo: string): Promise<void> {
-  const response = await fetch(`https://api.github.com/user/starred/${owner}/${repo}`, {
+  const response = await fetch(`https://api.github.com/user/starred/${repoPath(owner, repo)}`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -202,7 +203,7 @@ export async function unstarRepo(accessToken: string, owner: string, repo: strin
 }
 
 export async function starRepo(accessToken: string, owner: string, repo: string): Promise<void> {
-  const response = await fetch(`https://api.github.com/user/starred/${owner}/${repo}`, {
+  const response = await fetch(`https://api.github.com/user/starred/${repoPath(owner, repo)}`, {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -238,7 +239,7 @@ export async function fetchRepoReadme(
       headers.Authorization = `Bearer ${accessToken}`
     }
 
-    const response = await fetch(`https://api.github.com/repos/${owner}/${repo}/readme`, {
+    const response = await fetch(`https://api.github.com/repos/${repoPath(owner, repo)}/readme`, {
       headers,
     })
 
