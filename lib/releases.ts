@@ -259,8 +259,13 @@ export type ReleaseFeed = ReturnType<typeof releaseFeed>
 
 /** Markdown notes to a short plain-text line for the row, until a summary exists. */
 export function plainExcerpt(md: string) {
-  return md
-    .replace(/<!--[\s\S]*?-->/g, "")
+  // Repeat until stable so a nested "<!-<!---->-->" cannot leave a comment opener behind.
+  let text = md
+  for (let prev = ""; prev !== text;) {
+    prev = text
+    text = text.replace(/<!--[\s\S]*?-->/g, "")
+  }
+  return text
     .replace(/```[\s\S]*?```/g, "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")

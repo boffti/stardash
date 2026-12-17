@@ -1,4 +1,5 @@
 import type { StarredRepo } from "@/lib/types"
+import { isRepoName, repoPath } from "@/lib/github-names"
 
 export type ContributionDifficulty = "beginner" | "intermediate" | "advanced"
 export type ContributionType =
@@ -331,6 +332,7 @@ export async function fetchRepoContributionIssues(
   preferences: ContributionPreferences = {},
   options: FetchRepoContributionIssuesOptions = {},
 ): Promise<ContributionOpportunity[]> {
+  if (!isRepoName(repo.owner, repo.name)) return []
   const maxIssues = Math.min(Math.max(options.maxIssues ?? 100, 20), 500)
   const minScore = Math.min(Math.max(options.minScore ?? 28, 0), 100)
   const perPage = 100
@@ -345,7 +347,7 @@ export async function fetchRepoContributionIssues(
 
   for (let page = 1; page <= pages; page += 1) {
     const response = await fetch(
-      `https://api.github.com/repos/${repo.owner}/${repo.name}/issues?state=open&sort=updated&direction=desc&per_page=${perPage}&page=${page}`,
+      `https://api.github.com/repos/${repoPath(repo.owner, repo.name)}/issues?state=open&sort=updated&direction=desc&per_page=${perPage}&page=${page}`,
       {
         headers,
         next: { revalidate: 900 },

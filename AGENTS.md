@@ -135,7 +135,7 @@ Cooldown per user via `profiles.last_ai_categorization_at`. Weekly AI quotas are
 
 ### MCP and CLI
 
-`app/api/mcp/route.ts` wraps `lib/mcp-tools.ts` (pure functions of userId + args) with `mcp-handler` 1.x and `withMcpAuth`; tokens are verified by `lib/api-tokens.ts` (sha256 in `api_tokens`). `bin/stardash.mjs` mints/lists/revokes tokens directly against the SQLite file and prints client config; it hashes the same way, keep both in sync. Radar scoring for the route and the tool lives in `lib/radar-feed.ts`.
+`app/api/mcp/route.ts` wraps `lib/mcp-tools.ts` (pure functions of userId + args) with `mcp-handler` 2.x (`@modelcontextprotocol/server` v2, `registerTool` with `z.object` input schemas) and `withMcpAuth`; tokens are verified by `lib/api-tokens.ts` (sha256 in `api_tokens`). `bin/stardash.mjs` mints/lists/revokes tokens directly against the SQLite file and prints client config; it hashes the same way, keep both in sync. Radar scoring for the route and the tool lives in `lib/radar-feed.ts`.
 
 ### Radar
 

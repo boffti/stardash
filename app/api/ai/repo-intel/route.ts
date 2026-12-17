@@ -15,6 +15,7 @@ import { getAIModel, getProviderOptions, type AIModelConfig } from "@/lib/ai-pro
 import { checkAndIncrementWeeklyLimit, type WeeklyLimitResult } from "@/lib/ai-weekly-limit"
 import type { RepoIntel } from "@/lib/types"
 import { type RepoInsightRow, rowToIntel } from "@/lib/repo-insight-row"
+import { isRepoName } from "@/lib/github-names"
 
 export const maxDuration = 60
 
@@ -59,6 +60,9 @@ export async function GET(request: Request) {
 
     if (!owner || !repo) {
       return NextResponse.json({ error: "Missing owner or repo" }, { status: 400 })
+    }
+    if (!isRepoName(owner, repo)) {
+      return NextResponse.json({ error: "Invalid owner or repo" }, { status: 400 })
     }
 
     const repoFullName = `${owner}/${repo}`
@@ -231,7 +235,11 @@ export async function GET(request: Request) {
       )
     }
     Sentry.captureException(err)
-    console.error("[repo-intel] error:", err)
+    // Message only, with line breaks removed, so request text cannot forge log lines.
+    console.error(
+      "[repo-intel] error:",
+      err instanceof Error ? err.message.replace(/[\r\n]+/g, " ") : "unknown",
+    )
     return NextResponse.json(
       { error: "Failed to analyze repository. Please try again." },
       { status: 500 },

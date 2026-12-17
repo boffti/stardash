@@ -4,6 +4,7 @@ import type {
   RepoIntelMetrics,
   RepoMaintenanceAssessment,
 } from "./types"
+import { repoPath } from "@/lib/github-names"
 
 const GITHUB_API = "https://api.github.com"
 
@@ -145,12 +146,12 @@ async function fetchIssues(
   // Fetch last 100 closed + up to 100 open to get a representative sample
   const [open, closed] = await Promise.all([
     ghGet<GHIssue[]>(
-      `/repos/${owner}/${repo}/issues?state=open&per_page=100&sort=updated&direction=desc`,
+      `/repos/${repoPath(owner, repo)}/issues?state=open&per_page=100&sort=updated&direction=desc`,
       token,
       [],
     ),
     ghGet<GHIssue[]>(
-      `/repos/${owner}/${repo}/issues?state=closed&per_page=100&sort=updated&direction=desc`,
+      `/repos/${repoPath(owner, repo)}/issues?state=closed&per_page=100&sort=updated&direction=desc`,
       token,
       [],
     ),
@@ -162,12 +163,12 @@ async function fetchIssues(
 async function fetchPRs(owner: string, repo: string, token: string | undefined): Promise<GHPR[]> {
   const [open, closed] = await Promise.all([
     ghGet<GHPR[]>(
-      `/repos/${owner}/${repo}/pulls?state=open&per_page=50&sort=updated&direction=desc`,
+      `/repos/${repoPath(owner, repo)}/pulls?state=open&per_page=50&sort=updated&direction=desc`,
       token,
       [],
     ),
     ghGet<GHPR[]>(
-      `/repos/${owner}/${repo}/pulls?state=closed&per_page=50&sort=updated&direction=desc`,
+      `/repos/${repoPath(owner, repo)}/pulls?state=closed&per_page=50&sort=updated&direction=desc`,
       token,
       [],
     ),
@@ -187,7 +188,7 @@ async function fetchStaleOpenPRCount(
 
   try {
     const page1 = await ghGet<GHPR[]>(
-      `/repos/${owner}/${repo}/pulls?state=open&per_page=100&sort=updated&direction=asc&page=1`,
+      `/repos/${repoPath(owner, repo)}/pulls?state=open&per_page=100&sort=updated&direction=asc&page=1`,
       token,
       [],
     )
@@ -211,7 +212,7 @@ async function fetchStaleOpenPRCount(
     const remainingPages = await Promise.all(
       Array.from({ length: MAX_PAGES - 1 }, (_, i) =>
         ghGet<GHPR[]>(
-          `/repos/${owner}/${repo}/pulls?state=open&per_page=100&sort=updated&direction=asc&page=${i + 2}`,
+          `/repos/${repoPath(owner, repo)}/pulls?state=open&per_page=100&sort=updated&direction=asc&page=${i + 2}`,
           token,
           [],
         ),
@@ -241,7 +242,7 @@ async function fetchContributors(
   token: string | undefined,
 ): Promise<GHContributor[]> {
   return ghGet<GHContributor[]>(
-    `/repos/${owner}/${repo}/contributors?per_page=25&anon=false`,
+    `/repos/${repoPath(owner, repo)}/contributors?per_page=25&anon=false`,
     token,
     [],
   )
@@ -253,7 +254,10 @@ async function fetchCommunityProfile(
   token: string | undefined,
 ): Promise<GHCommunityProfile | null> {
   try {
-    return await ghGet<GHCommunityProfile>(`/repos/${owner}/${repo}/community/profile`, token)
+    return await ghGet<GHCommunityProfile>(
+      `/repos/${repoPath(owner, repo)}/community/profile`,
+      token,
+    )
   } catch {
     return null
   }
@@ -281,7 +285,7 @@ async function fetchRecentCommitStats(
     const commits: GHCommit[] = []
     for (let page = 1; page <= 3; page++) {
       const pageCommits = await ghGet<GHCommit[]>(
-        `/repos/${owner}/${repo}/commits?since=${encodeURIComponent(since90d.toISOString())}&per_page=100&page=${page}`,
+        `/repos/${repoPath(owner, repo)}/commits?since=${encodeURIComponent(since90d.toISOString())}&per_page=100&page=${page}`,
         token,
         [],
       )
@@ -309,7 +313,11 @@ async function fetchRecentCommitStats(
       }
     }
 
-    const latest = await ghGet<GHCommit[]>(`/repos/${owner}/${repo}/commits?per_page=1`, token, [])
+    const latest = await ghGet<GHCommit[]>(
+      `/repos/${repoPath(owner, repo)}/commits?per_page=1`,
+      token,
+      [],
+    )
 
     return {
       ...empty,
@@ -326,7 +334,7 @@ async function fetchLatestReleaseDate(
   token: string | undefined,
 ): Promise<string | null> {
   try {
-    const release = await ghGet<GHRelease>(`/repos/${owner}/${repo}/releases/latest`, token)
+    const release = await ghGet<GHRelease>(`/repos/${repoPath(owner, repo)}/releases/latest`, token)
     return release?.published_at ?? null
   } catch {
     return null
@@ -344,7 +352,7 @@ async function fetchReleaseStats(
 
     for (let page = 1; page <= 5; page++) {
       const releasePage = await ghGet<GHRelease[]>(
-        `/repos/${owner}/${repo}/releases?per_page=100&page=${page}`,
+        `/repos/${repoPath(owner, repo)}/releases?per_page=100&page=${page}`,
         token,
         [],
       )
@@ -514,7 +522,7 @@ async function listDirectoryContentPaths(
 
   try {
     const payload = await ghGet<GHContentItem[] | GHContentItem>(
-      `/repos/${owner}/${repo}/contents${encodedDir}`,
+      `/repos/${repoPath(owner, repo)}/contents${encodedDir}`,
       token,
       [],
     )
@@ -587,7 +595,7 @@ async function fetchWorkflowCount(
 ): Promise<number> {
   try {
     const res = await ghGet<{ total_count: number }>(
-      `/repos/${owner}/${repo}/actions/workflows?per_page=1`,
+      `/repos/${repoPath(owner, repo)}/actions/workflows?per_page=1`,
       token,
     )
     return res.total_count ?? 0
